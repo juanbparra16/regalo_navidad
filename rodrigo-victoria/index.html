@@ -13,10 +13,18 @@ body{margin:0;background:#fff;color:#111;font:400 18px/1.5 "EB Garamond",Garamon
 main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto}
 .v{position:relative;background:#0c0b0a;aspect-ratio:16/9;overflow:hidden}
 video{display:block;width:100%;height:100%;object-fit:cover}
-#play{position:absolute;inset:0;width:100%;border:0;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:end;padding:0 5% 5% 0;font:500 16px/1 "Inter Tight",Helvetica,sans-serif}
-#play span{display:flex;align-items:center;gap:12px;background:#fff;color:#111;padding:16px 24px}
-#play:focus-visible span{outline:3px solid #e8a33d;outline-offset:4px}
+video:fullscreen{object-fit:contain;background:#000}
+#play{position:absolute;inset:0;width:100%;border:0;padding:0;background:transparent;cursor:pointer}
+#play i{position:absolute;left:71.9%;top:50%;width:clamp(76px,11vw,124px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 30px rgba(0,0,0,.35);transition:scale .2s}
+#play i::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #fff;animation:o 2.4s ease-out infinite}
+#play svg{width:34%;margin-left:9%}
+#play:hover i{scale:1.06}
+#play:focus-visible i,#ver:focus-visible{outline:3px solid #e8a33d;outline-offset:4px}
 #play[hidden]{display:none}
+#ver{display:flex;align-items:center;justify-content:center;gap:14px;width:calc(100% - 40px);max-width:460px;min-height:60px;margin:22px auto 0;border:0;background:#111;color:#fff;cursor:pointer;font:500 18px/1.2 "Inter Tight",Helvetica,sans-serif}
+#ver svg{flex:none}
+@keyframes o{from{transform:scale(1);opacity:.9}to{transform:scale(1.55);opacity:0}}
+@media(prefers-reduced-motion:reduce){#play i::before{animation:none;opacity:0}}
 .t{padding:48px 28px 64px}
 h1{font:italic 400 44px/1.05 "EB Garamond",Garamond,serif;margin:0 0 14px;text-wrap:balance}
 .t>p{margin:0 0 34px;font-size:20px;max-width:34ch}
@@ -26,7 +34,6 @@ dt{font:400 15px/1.8 "Inter Tight",Helvetica,sans-serif;color:#555}
 dd{margin:0}
 a{color:#111;text-underline-offset:3px}
 .f{font-style:italic;font-size:24px;line-height:1.25;margin:36px 0 0!important}
-@media(max-width:600px){#play{font-size:14px;padding:0 4% 4% 0}#play span{padding:13px 16px;gap:9px}}
 @media(min-width:820px){main{padding:24px 24px 64px}.t{padding:56px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:72px}.t h1,.t>p{grid-column:1}.t h1{font-size:56px}.t dl{grid-column:2;grid-row:1/span 4}.f{align-self:end}}
 </style>
 </head>
@@ -35,8 +42,9 @@ a{color:#111;text-underline-offset:3px}
 <main>
 <div class="v">
 <video id="v" src="video.mp4" poster="poster.jpg" preload="metadata"></video>
-<button id="play" type="button"><span><svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><path d="M0 0l13 7.5L0 15z" fill="#111"/></svg>Ver con sonido</span></button>
+<button id="play" type="button" aria-label="Ver el video de su regalo"><i><svg viewBox="0 0 13 15" aria-hidden="true"><path d="M0 0l13 7.5L0 15z" fill="#111"/></svg></i></button>
 </div>
+<button id="ver" type="button"><svg width="15" height="17" viewBox="0 0 13 15" aria-hidden="true"><path id="ico" d="M0 0l13 7.5L0 15z" fill="#fff"/></svg><span id="txt">Ver el video de su regalo</span></button>
 <section class="t">
 <h1>Una clase de coctelería para los dos</h1>
 <p>En la barra de Castanyoles, el día que ustedes escojan.</p>
@@ -52,9 +60,14 @@ a{color:#111;text-underline-offset:3px}
 </main>
 <script>
 {
-const v=document.getElementById('v'),b=document.getElementById('play');
-b.addEventListener('click',()=>{v.play().then(()=>{b.hidden=true;v.controls=true;if(innerWidth<600&&v.requestFullscreen)v.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}).catch(()=>{v.controls=true;b.hidden=true})});
-v.addEventListener('ended',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});v.controls=false;v.load();b.hidden=false;b.querySelector('span').lastChild.textContent='Ver otra vez'});
+const $=i=>document.getElementById(i),v=$('v'),b=$('play'),PLAY='M0 0l13 7.5L0 15z',PAUSA='M1 0h4v15H1zM8 0h4v15H8z';
+const estado=(t,d)=>{$('txt').textContent=t;$('ico').setAttribute('d',d)};
+const ver=()=>{const inicio=v.currentTime<.1;v.play().then(()=>{if(inicio&&innerWidth<600&&v.requestFullscreen)v.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}).catch(()=>{b.hidden=true;v.controls=true})};
+b.addEventListener('click',ver);
+$('ver').addEventListener('click',()=>v.paused?ver():v.pause());
+v.addEventListener('play',()=>{b.hidden=true;v.controls=true;estado('Pausar',PAUSA)});
+v.addEventListener('pause',()=>{if(!v.ended)estado('Seguir viendo',PLAY)});
+v.addEventListener('ended',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});v.controls=false;v.load();b.hidden=false;estado('Ver otra vez',PLAY)});
 }
 </script>
 </body>
