@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Para Juan y Maria Clara</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&family=Inter+Tight:wght@200;400;500&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#111;font:400 18px/1.5 "EB Garamond",Garamond,serif}
+main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto}
+.v{position:relative;background:#0c0b0a;aspect-ratio:16/9;overflow:hidden}
+video{display:block;width:100%;height:100%;object-fit:cover}
+#play{position:absolute;inset:0;width:100%;border:0;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:end;padding:0 5% 5% 0;font:500 16px/1 "Inter Tight",Helvetica,sans-serif}
+#play span{display:flex;align-items:center;gap:12px;background:#fff;color:#111;padding:16px 24px}
+#play:focus-visible span{outline:3px solid #e8a33d;outline-offset:4px}
+#play[hidden]{display:none}
+.t{padding:48px 28px 64px}
+h1{font:italic 400 44px/1.05 "EB Garamond",Garamond,serif;margin:0 0 14px;text-wrap:balance}
+.t>p{margin:0 0 34px;font-size:20px;max-width:34ch}
+dl{margin:0;border-top:1px solid #111}
+dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;padding:15px 0;border-bottom:1px solid #d9d9d9}
+dt{font:400 15px/1.8 "Inter Tight",Helvetica,sans-serif;color:#555}
+dd{margin:0}
+a{color:#111;text-underline-offset:3px}
+.f{font-style:italic;font-size:24px;line-height:1.25;margin:36px 0 0!important}
+@media(max-width:600px){#play{font-size:14px;padding:0 4% 4% 0}#play span{padding:13px 16px;gap:9px}}
+@media(min-width:820px){main{padding:24px 24px 64px}.t{padding:56px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:72px}.t h1,.t>p{grid-column:1}.t h1{font-size:56px}.t dl{grid-column:2;grid-row:1/span 4}.f{align-self:end}}
+</style>
+</head>
+<body>
+<!-- Sonidos: Salamander Grand Piano (Alexander Holm, CC BY 3.0); tonejs-instruments (N. Brosowsky, CC BY 3.0); FluidR3 GM (Frank Wen) -->
+<main>
+<div class="v">
+<video id="v" src="video.mp4" poster="poster.jpg" preload="metadata"></video>
+<button id="play" type="button"><span><svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><path d="M0 0l13 7.5L0 15z" fill="#111"/></svg>Ver con sonido</span></button>
+</div>
+<section class="t">
+<h1>Una clase de coctelería para los dos</h1>
+<p>En la barra de Castanyoles, el día que ustedes escojan.</p>
+<dl>
+<div><dt>Dónde</dt><dd>Castanyoles, Four Seasons Hotel Casa Medina<br><a href="https://www.google.com/maps/search/?api=1&query=Four+Seasons+Hotel+Casa+Medina+Bogota">Avenida Carrera 7 #69a-22, Bogotá</a></dd></div>
+<div><dt>Cuándo</dt><dd>El día que quieran, a las 2:00 o a las 3:00 p. m.</dd></div>
+<div><dt>Duración</dt><dd>Una hora</dd></div>
+<div><dt>Incluye</dt><dd>Todos los implementos y tres cócteles</dd></div>
+<div><dt>Idioma</dt><dd>Español</dd></div>
+</dl>
+<p class="f">Con todo el cariño,<br>Alicia y Juan Bernardo</p>
+</section>
+</main>
+<script>
+{
+const v=document.getElementById('v'),b=document.getElementById('play');
+b.addEventListener('click',()=>{v.play().then(()=>{b.hidden=true;v.controls=true;if(innerWidth<600&&v.requestFullscreen)v.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}).catch(()=>{v.controls=true;b.hidden=true})});
+v.addEventListener('ended',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});v.controls=false;v.load();b.hidden=false;b.querySelector('span').lastChild.textContent='Ver otra vez'});
+}
+</script>
+</body>
+</html>
